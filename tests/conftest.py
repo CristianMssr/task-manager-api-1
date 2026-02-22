@@ -72,8 +72,17 @@ def test_user():
 
 
 @pytest.fixture
-def auth_headers(test_user):
+def auth_headers(test_user, db_session):
     """Create authentication headers for test user."""
+    from app.crud.user import create_user
+    from app.schemas.user import UserCreate
+    
+    # Create the user in the test database
+    user_create = UserCreate(email=test_user["email"], password=test_user["password"])
+    create_user(db_session, user_create)
+    db_session.commit()
+    
+    # Create token for the user
     access_token = create_access_token(data={"sub": test_user["email"]})
     return {"Authorization": f"Bearer {access_token}"}
 
